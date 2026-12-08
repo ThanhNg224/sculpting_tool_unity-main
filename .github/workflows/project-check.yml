@@ -1,0 +1,14 @@
+name: Unity project metadata
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python3 tools/check_unity_project.py
+      - run: python3 -m unittest discover -s tools
