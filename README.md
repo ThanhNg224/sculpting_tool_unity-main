@@ -1,44 +1,38 @@
 # Unity Sculpting Tool
 
-A prototype for creating primitives and editing mesh shapes with a mouse
-or experimental hand tracking.
+A Unity prototype for creating simple 3D shapes and editing their surfaces. Mouse sculpting is the main workflow. An optional Python sender supplies hand landmarks for the tracking experiment.
 
-## Open and try mouse sculpting
+## What is in the project
 
-1. Install Unity **2022.3.45f1**, as pinned in
-   [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
-2. Open the repository root in Unity Hub. After packages and assets import,
-   open `Assets/Scenes/SampleScene.unity` and enter Play Mode.
-3. Add a primitive, select it, enable sculpting mode, then drag over its
-   surface with the left mouse button. Try Push and Pull, then Ctrl+Z to
-   undo a stroke. In object mode the selection shortcuts are Q (select),
-   W (move), E (rotate), R (scale), and Delete (remove).
-4. The checked-in `app/` folder is a historical Windows build, not a fresh
-   or signed release. Build from the Unity source and validate on the
-   target platform if you need a distributable player.
+- [Primitive creation](Assets/Scripts/ShapeCreator.cs) provides shapes such as cubes, spheres and cylinders.
+- The [object selector](Assets/Scripts/ObjectSelector.cs) supports selecting, moving, rotating, scaling and deleting objects.
+- The [sculpting brush](Assets/Scripts/SculptingTool.cs) supports Push, Pull, Grab, Pinch and Smooth, with undo for sculpting strokes.
+- The [camera sender](Assets/New%20folder%20%282%29/main.py) sends the first detected hand’s 21 landmark triplets to the scene over localhost UDP port **5052**.
 
-## Optional hand-tracking experiment
+## Run in Unity
 
-The [Python camera sender](Assets/New%20folder%20%282%29/main.py) uses OpenCV,
-cvzone and MediaPipe. It passes the first detected hand's 21 landmark triplets
-as a UTF-8 list to the Unity scene on localhost UDP port **5052**. The sender
-needs an available webcam and permission to use it. With those dependencies
-installed, run `python3 "Assets/New folder (2)/main.py" --camera 0` and press Q
-or Esc to stop. Camera and dependency versions have not been validated together.
-It is not required to
-review the source or use the mouse-driven sculpting controls. No webcam or
-Unity Play Mode test is covered by the metadata check. Do not expose this
-prototype listener to untrusted networks.
+1. Install Unity **2022.3.45f1**, matching [the editor pin](ProjectSettings/ProjectVersion.txt).
+2. Open the repository root in Unity Hub. After packages and assets import, open [SampleScene.unity](Assets/Scenes/SampleScene.unity) and enter Play Mode.
+3. Add a primitive, select it, enable sculpting mode, then drag over its surface with the left mouse button. Try Push and Pull, then use **Ctrl+Z** to undo a stroke.
+4. In object mode, use **Q** to select, **W** to move, **E** to rotate, **R** to scale, and **Delete** to remove an object.
 
-## Verify the checkout
+### Optional webcam setup
+
+The sender needs a webcam and Python with OpenCV, cvzone and MediaPipe. These packages and a camera have not been tested together in this environment. With them installed, run:
+
+```sh
+python3 "Assets/New folder (2)/main.py" --camera 0
+```
+
+Press **Q** or **Esc** to stop. You do not need the sender for mouse editing. Keep the prototype listener off untrusted networks.
+
+## Verification and builds
 
 ```sh
 python3 tools/check_unity_project.py
 python3 -m unittest discover -s tools
 ```
 
-This verifies the Editor pin, startup scene path/GUID and direct package
-lock entries. The tests cover the camera sender packet format without opening a
-webcam. These checks do not compile the project or validate platform-specific
-native plugins. The imported assets and historical binaries are unchanged;
-see their original notices, including the [OpenCV+Unity notices](Assets/OpenCV%2BUnity/Documentation/Third-Party%20Licenses.txt).
+[CI](.github/workflows/project-check.yml) checks scene and package metadata, and tests the sender’s packet format without a camera. It does not test webcam tracking, Unity Play Mode, native plugins, or a player build. The checked-in `app/` folder is a historical Windows build, not a fresh or signed release. Build from the Unity source and validate on the target platform before distributing it.
+
+Imported assets retain their original notices, including the [OpenCV+Unity third-party licenses](Assets/OpenCV%2BUnity/Documentation/Third-Party%20Licenses.txt).
