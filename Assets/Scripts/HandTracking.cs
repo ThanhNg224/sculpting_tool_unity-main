@@ -1,42 +1,40 @@
-using System.Collections;
-using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 
 public class HandTracking : MonoBehaviour
 {
-    // Start is called before the first frame update
     public UDPReceive udpReceive;
     public GameObject[] handPoints;
-    void Start()
+
+    private readonly float[] coordinates = new float[HandLandmarkPacket.CoordinateCount];
+    private string lastPacket;
+
+    private void Update()
     {
+        if (udpReceive == null || handPoints == null || handPoints.Length < HandLandmarkPacket.LandmarkCount)
+            return;
 
-    }
+        string packet = Volatile.Read(ref udpReceive.data);
+        if (packet == lastPacket)
+            return;
 
-    // Update is called once per frame
-    void Update()
-    {
-        string data = udpReceive.data;
+        lastPacket = packet;
+        if (!HandLandmarkPacket.TryParse(packet, coordinates))
+            return;
 
-        data = data.Remove(0, 1);
-        data = data.Remove(data.Length - 1, 1);
-        //print(data);
-        string[] points = data.Split(',');
-        //print(points[0]);
-
-        //0        1*3      2*3
-        //x1,y1,z1,x2,y2,z2,x3,y3,z3
-
-        for (int i = 0; i < 21; i++)
+        // Only a whole, valid frame is applied. Keep the previous pose when
+        // there is no sender or the newest packet is invalid.
+        for (int i = 0; i < HandLandmarkPacket.LandmarkCount; i++)
         {
+            if (handPoints[i] == null)
+                continue;
 
-            float x = 7 - float.Parse(points[i * 3]) / 100;
-            float y = float.Parse(points[i * 3 + 1]) / 100;
-            float z = float.Parse(points[i * 3 + 2]) / 100;
-
-            handPoints[i].transform.localPosition = new Vector3(x, y, z);
-
+            int offset = i * 3;
+            handPoints[i].transform.localPosition = new Vector3(
+                7f - coordinates[offset] / 100f,
+                coordinates[offset + 1] / 100f,
+                coordinates[offset + 2] / 100f
+            );
         }
-
-
     }
 }

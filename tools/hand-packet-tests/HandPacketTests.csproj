@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/HandLandmarkPacket.cs" Link="HandLandmarkPacket.cs" />
+    <Compile Include="../../Assets/Scripts/HandTracking.cs" Link="HandTracking.cs" />
+    <Compile Include="../../Assets/Scripts/UDPReceive.cs" Link="UDPReceive.cs" />
+  </ItemGroup>
+</Project>

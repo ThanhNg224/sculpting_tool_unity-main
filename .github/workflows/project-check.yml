@@ -12,3 +12,7 @@ jobs:
           python-version: '3.13'
       - run: python3 tools/check_unity_project.py
       - run: python3 -m unittest discover -s tools
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - run: sh tools/check-hand-packet.sh

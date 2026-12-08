@@ -31,8 +31,10 @@ Press **Q** or **Esc** to stop. You do not need the sender for mouse editing. Ke
 ```sh
 python3 tools/check_unity_project.py
 python3 -m unittest discover -s tools
+# Optional receiver check, requires the .NET 8 SDK:
+sh tools/check-hand-packet.sh
 ```
 
-[CI](.github/workflows/project-check.yml) checks scene and package metadata, and tests the sender’s packet format without a camera. It does not test webcam tracking, Unity Play Mode, native plugins, or a player build. The checked-in `app/` folder is a historical Windows build, not a fresh or signed release. Build from the Unity source and validate on the target platform before distributing it.
+[CI](.github/workflows/project-check.yml) checks scene and package metadata, and tests the sender’s packet format without a camera. The optional .NET check feeds a real Python-generated packet and rejected cases to the same parser used by Unity, then checks pose updates with test-only substitutes for Unity objects. It does not test webcam tracking, Unity Play Mode, native plugins, or a player build. The checked-in `app/` folder is a historical Windows build, not a fresh or signed release. Build from the Unity source and validate on the target platform before distributing it.
 
 Imported assets retain their original notices, including the [OpenCV+Unity third-party licenses](Assets/OpenCV%2BUnity/Documentation/Third-Party%20Licenses.txt).
