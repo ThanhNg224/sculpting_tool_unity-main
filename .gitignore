@@ -74,3 +74,8 @@ crashlytics-build.properties
 # Camera-sender Python bytecode
 __pycache__/
 *.pyc
+
+# Unity-independent packet test build products
+/tools/hand-packet-tests/bin/
+/tools/hand-packet-tests/obj/
+!/tools/hand-packet-tests/HandPacketTests.csproj
